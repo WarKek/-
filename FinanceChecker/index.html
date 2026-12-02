@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f6f5f1">
+    <title>Nabula — списания и расходы</title>
+    <link rel="stylesheet" href="CSS/styles.css">
+    <script src="JS/script.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <i class="mark"></i>Nabula
+        </div>
+        <div class="tabs">
+          <button class="tab on" data-v="pay">Списания</button>
+          <button class="tab" data-v="bud">Расходы</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn sm" id="exp">Экспорт</button>
+          <label class="btn sm" style="cursor:pointer">Импорт
+            <input id="imp" type="file" accept="application/json" hidden>
+          </label>
+        </div>
+      </header>
+      <div id="vPay">
+        <section class="hero">
+          <div>
+            <div class="eyebrow" id="today"></div>
+            <h1>Мои списания</h1>
+            <div class="mut" style="margin-top:8px">Подписки, кредиты, интернет, связь, ЖКХ — всё в одном месте</div>
+          </div>
+          <button class="btn primary" id="add">＋ Добавить</button>
+        </section>
+        <div class="layout">
+          <div class="col">
+            <section class="card panel">
+              <div class="ph">
+                <h2>Все списания</h2>
+                <span class="mut" id="cnt"></span>
+              </div>
+              <div class="tools">
+                <input id="q" placeholder="Поиск">
+                <select id="cf"><option value="">Все категории</option></select>
+                <select id="sort">
+                  <option value="manual">Вручную</option>
+                  <option value="date">По дате</option>
+                  <option value="price">По сумме</option>
+                  <option value="cat">По категориям</option>
+                </select>
+              </div>
+              <div id="subs"></div>
+            </section>
+            <section class="card panel" id="hp">
+              <div class="ph">
+                <h2>Недавние платежи</h2>
+                <button class="link" id="clearHist">Сбросить</button>
+              </div>
+              <div id="hist"></div>
+            </section>
+          </div>
+          <aside class="side">
+            <section class="card panel sum">
+              <div class="lbl">В месяц</div>
+              <div class="bigval" id="monthly"></div>
+              <div class="sumrows">
+                <div><span>В год</span><b id="yearly"></b></div>
+                <div><span>Активных списаний</span><b id="count">0</b></div>
+              </div>
+            </section>
+            <section class="card panel" id="upCard">
+              <div class="ph">
+                <h2>Ближайшие</h2>
+              </div>
+              <div id="upc"></div>
+              <div class="tot"><span>Всего за 30 дней</span><b id="due30"></b></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+      <div id="vBud" style="display:none">
+        <section class="hero">
+          <div>
+            <div class="eyebrow" id="today2"></div>
+            <h1>Мои расходы</h1>
+            <div class="mut" style="margin-top:8px">Доходы, списания и бюджет по категориям на месяц</div>
+            <div class="mut" style="margin-top:4px">
+              <span id="bInh"></span>
+              <button class="link" id="bReset" style="display:none"></button>
+            </div>
+          </div>
+          <div class="mnav">
+            <button class="btn sm" id="bPrev">‹</button>
+            <b id="bMonth"></b>
+            <button class="btn sm" id="bNext">›</button>
+          </div>
+        </section>
+        <section class="card free">
+          <div>
+            <div class="lbl">Свободно в месяц</div>
+            <div class="bigval" id="bFree" style="font-size:clamp(40px,6vw,60px);letter-spacing:-3px;margin:14px 0 8px"></div>
+            <div class="mut" id="bSub"></div>
+          </div>
+          <div>
+            <div id="wf"></div>
+            <div class="mut" id="bNote" style="margin-top:8px"></div>
+          </div>
+        </section>
+        <section class="card panel" style="margin-bottom:14px">
+          <div class="ph">
+            <h2>Остаток по месяцам</h2>
+            <span class="mut" id="bYear"></span>
+          </div>
+          <div class="mstrip" id="mstrip"></div>
+        </section>
+        <div class="layout">
+          <div class="col">
+            <section class="card panel">
+              <div class="ph">
+                <h2>Лимиты по категориям</h2>
+                <button class="btn sm" id="addCat">＋ Категория</button>
+              </div>
+              <div id="catL"></div>
+            </section>
+            <section class="card panel">
+              <div class="ph">
+                <h2>Распределение бюджета</h2>
+              </div>
+              <div class="chartwrap">
+                <div class="chartbox">
+                  <svg viewBox="0 0 200 200" id="donut">
+                    <defs id="gdefs"></defs>
+                    <circle class="ringbg" cx="100" cy="100" r="76" fill="none" stroke-width="14"/>
+                    <g id="segs" transform="rotate(-90 100 100)"></g>
+                  </svg>
+                  <div class="cc">
+                    <div class="mut" id="ccl"></div>
+                    <div class="ccv" id="ccv"></div>
+                    <div class="mut" id="ccp"></div>
+                  </div>
+                </div>
+                <div class="legend" id="legend"></div>
+              </div>
+              <div class="empty" id="donutEmpty" style="display:none">Добавьте доход — здесь появится распределение бюджета</div>
+            </section>
+          </div>
+          <aside class="side">
+            <section class="card panel">
+              <div class="ph">
+                <h2>Доходы</h2>
+                <button class="btn sm" id="addInc">＋ Доход</button>
+              </div>
+              <div id="incL"></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div class="mb" id="mInc">
+      <div class="modal">
+        <div class="mh">
+          <h2>Доход</h2>
+          <button type="button" class="x" data-close>✕</button>
+        </div>
+        <form id="incF">
+          <div class="tools">
+            <input id="inN" placeholder="Название (зарплата, подработка…)" required>
+          </div>
+          <div class="tools">
+            <input id="inA" type="number" min="0" step="0.01" placeholder="Сумма" required>
+            <select id="inT" style="flex:1;min-width:0">
+              <option value="salary">Зарплата (с налогом)</option>
+              <option value="other">Без налога</option>
+            </select>
+          </div>
+          <div class="tools">
+            <input id="inX" type="number" min="0" max="100" step="0.1" placeholder="Налог, %">
+          </div>
+          <div class="mut" id="inHint">Налог вычитается сразу и запоминается для следующих зарплат.</div>
+          <div class="acts">
+            <button type="button" class="link" id="inCancel" style="display:none">Отмена</button>
+            <button class="btn primary" id="inBtn">Добавить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="mb" id="mCat">
+      <div class="modal">
+        <div class="mh">
+          <h2>Категория и лимит</h2>
+          <button type="button" class="x" data-close>✕</button>
+        </div>
+        <form id="catF">
+          <div class="tools">
+            <input id="ctN" placeholder="Категория (еда, транспорт…)" required>
+          </div>
+          <div class="tools">
+            <input id="ctA" type="number" min="0" step="0.01" placeholder="Лимит в месяц" required>
+          </div>
+          <div class="acts">
+            <button type="button" class="link" id="ctCancel" style="display:none">Отмена</button>
+            <button class="btn primary" id="ctBtn">Добавить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="mb" id="mSp">
+      <form class="modal" id="spF">
+        <div class="mh">
+          <h2 id="spT"></h2>
+          <button type="button" class="x" data-close>✕</button>
+        </div>
+        <div class="f">
+          <label>Сумма траты</label>
+          <input id="spA" type="number" min="0.01" step="0.01" required>
+        </div>
+        <div class="acts">
+          <button type="button" class="link" id="spReset">Сбросить траты</button>
+          <div>
+            <button type="button" class="btn" data-close>Отмена</button>
+            <button class="btn primary">Добавить</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="mb" id="mSub">
+      <form class="modal" id="subForm">
+        <div class="mh">
+          <h2 id="subT">Новое списание</h2>
+          <button type="button" class="x" data-close>✕</button>
+        </div>
+        <div class="fg">
+          <div class="f full">
+            <label>Название</label>
+            <input id="name" required placeholder="Кредит, интернет, Spotify, аренда…">
+          </div>
+          <div class="f">
+            <label>Стоимость</label>
+            <input id="price" type="number" min="0" step="0.01" required>
+          </div><div class="f">
+            <label>Валюта</label>
+            <select id="cur">
+              <option value="RUB">₽ RUB</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Период</label>
+            <select id="period">
+              <option value="month">Каждый месяц</option>
+              <option value="year">Каждый год</option>
+              <option value="week">Каждую неделю</option>
+              <option value="quarter">Раз в 3 месяца</option>
+              <option value="custom">Свой интервал…</option>
+              <option value="once">Разовая</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Следующее списание</label>
+            <input id="date" type="date" required>
+          </div>
+          <div class="f full" id="customBox" style="display:none">
+            <label>Повторять каждые</label>
+            <div style="display:flex;gap:8px">
+              <input id="every" type="number" min="1" value="2">
+              <select id="unit">
+                <option value="day">дн.</option>
+                <option value="week">нед.</option>
+                <option value="month" selected>мес.</option>
+                <option value="year">лет</option>
+              </select>
+            </div>
+          </div>
+          <div class="f">
+            <label>Категория</label>
+            <input id="cat" list="cats">
+            <datalist id="cats"></datalist>
+          </div><div class="f">
+            <label>Статус</label>
+            <select id="status">
+              <option value="active">Активна</option>
+              <option value="paused">Пауза</option>
+            </select>
+          </div>
+          <details>
+            <summary>Дополнительно</summary>
+            <div class="fg">
+              <div class="f full">
+                <label>Ссылка на оплату</label>
+                <input id="url" type="url" placeholder="https://…">
+              </div>
+              <div class="f full">
+                <label>Ссылка СБП / приложение банка</label>
+                <input id="sbp" type="url" placeholder="https://…">
+              </div>
+              <div class="f">
+                <label>Эмодзи</label>
+                <input id="emoji" maxlength="8" placeholder="✦">
+              </div>
+              <div class="f">
+                <label>Своя иконка</label>
+                <input id="file" type="file" accept="image/*">
+              </div>
+              <div class="f full">
+                <label>Считать с даты (в расходах — с этого месяца)</label>
+                <input id="since" type="date">
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="acts">
+          <button type="button" class="link" id="del">Удалить</button>
+          <div>
+            <button type="button" class="btn" data-close>Отмена</button>
+            <button class="btn primary">Сохранить</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="mb" id="mPay">
+      <div class="modal">
+        <div class="mh">
+          <h2 id="payT"></h2>
+          <button class="x" data-close>✕</button>
+        </div>
+        <div id="payB"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </body>
+</html>
